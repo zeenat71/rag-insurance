@@ -59,3 +59,6 @@ def retrieve(r: Request):
     log("retrieved", request_id=r.request_id, timings=timings,
         document_ids=sorted({h.payload["document_id"][:12] for h in hits}))
     return {"hits": [{**h.payload, "score": round(h.score, 4)} for h in hits], "timings": timings}
+
+from prometheus_fastapi_instrumentator import Instrumentator
+Instrumentator().instrument(app).expose(app)

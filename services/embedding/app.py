@@ -18,3 +18,6 @@ def health():
 @app.post("/embed")
 def embed(r: Request):
     return {"vectors": [v.tolist() for v in model.embed(r.texts, batch_size=4)]}
+
+from prometheus_fastapi_instrumentator import Instrumentator
+Instrumentator().instrument(app).expose(app)
