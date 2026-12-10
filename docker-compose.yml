@@ -1,3 +1,9 @@
+x-health: &health
+  test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+  interval: 10s
+  timeout: 5s
+  retries: 10
+
 x-qdrant: &qdrant
   image: qdrant/qdrant:v1.20.2
   restart: unless-stopped
@@ -15,23 +21,45 @@ services:
     command: ./qdrant --uri http://qdrant1:6335
     ports: ["127.0.0.1:6333:6333"]
     volumes: ["qdrant1_data:/qdrant/storage"]
-
   qdrant2:
     <<: *qdrant
     command: ./qdrant --bootstrap http://qdrant1:6335 --uri http://qdrant2:6335
     volumes: ["qdrant2_data:/qdrant/storage"]
     depends_on:
       qdrant1: {condition: service_healthy}
-
   qdrant3:
     <<: *qdrant
     command: ./qdrant --bootstrap http://qdrant1:6335 --uri http://qdrant3:6335
     volumes: ["qdrant3_data:/qdrant/storage"]
     depends_on:
       qdrant1: {condition: service_healthy}
+  embedding:
+    build: ./services/embedding
+    restart: unless-stopped
+    healthcheck: *health
+  retrieval:
+    build: ./services/retrieval
+    restart: unless-stopped
+    healthcheck: *health
+  generation:
+    build: ./services/generation
+    restart: unless-stopped
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?set GEMINI_API_KEY in .env}
+      SIMULATE_LLM: ${SIMULATE_LLM:-false}
+    healthcheck: *health
+  gateway:
+    build: ./services/gateway
+    restart: unless-stopped
+    healthcheck: *health
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["127.0.0.1:8000:80"]
+    volumes: ["./services/gateway/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    depends_on: [gateway]
 
 volumes:
   qdrant1_data:
   qdrant2_data:
   qdrant3_data:
-
