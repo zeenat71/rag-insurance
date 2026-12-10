@@ -1,0 +1,37 @@
+x-qdrant: &qdrant
+  image: qdrant/qdrant:v1.20.2
+  restart: unless-stopped
+  environment:
+    QDRANT__CLUSTER__ENABLED: "true"
+  healthcheck:
+    test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/6333"]
+    interval: 10s
+    timeout: 5s
+    retries: 10
+
+services:
+  qdrant1:
+    <<: *qdrant
+    command: ./qdrant --uri http://qdrant1:6335
+    ports: ["127.0.0.1:6333:6333"]
+    volumes: ["qdrant1_data:/qdrant/storage"]
+
+  qdrant2:
+    <<: *qdrant
+    command: ./qdrant --bootstrap http://qdrant1:6335 --uri http://qdrant2:6335
+    volumes: ["qdrant2_data:/qdrant/storage"]
+    depends_on:
+      qdrant1: {condition: service_healthy}
+
+  qdrant3:
+    <<: *qdrant
+    command: ./qdrant --bootstrap http://qdrant1:6335 --uri http://qdrant3:6335
+    volumes: ["qdrant3_data:/qdrant/storage"]
+    depends_on:
+      qdrant1: {condition: service_healthy}
+
+volumes:
+  qdrant1_data:
+  qdrant2_data:
+  qdrant3_data:
+
