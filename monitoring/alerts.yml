@@ -1,0 +1,12 @@
+groups:
+  - name: rag
+    rules:
+      - alert: ServiceDown
+        expr: absent(up{job="embedding"} == 1) or absent(up{job="retrieval"} == 1) or absent(up{job="generation"} == 1) or absent(up{job="gateway"} == 1)
+        for: 30s
+      - alert: HighErrorRate
+        expr: sum(rate(http_requests_total{job="gateway",handler="/query",status="5xx"}[5m])) / sum(rate(http_requests_total{job="gateway",handler="/query"}[5m])) > 0.05
+        for: 1m
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(rag_stage_seconds_bucket{stage="total"}[5m]))) > 10
+        for: 1m

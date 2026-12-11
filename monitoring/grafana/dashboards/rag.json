@@ -1,0 +1,254 @@
+{
+ "uid": "rag",
+ "title": "RAG System",
+ "panels": [
+  {
+   "id": 1,
+   "title": "Throughput (req/s)",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "sum(rate(http_requests_total{job=\"gateway\",handler=\"/query\"}[1m]))",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Error rate",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "(sum(rate(http_requests_total{job=\"gateway\",handler=\"/query\",status=\"5xx\"}[5m])) or vector(0)) / sum(rate(http_requests_total{job=\"gateway\",handler=\"/query\"}[5m]))",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "Latency P50 P95 P99 (s)",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "histogram_quantile(0.5, sum by (le) (rate(rag_stage_seconds_bucket{stage=\"total\"}[5m])))",
+     "refId": "A"
+    },
+    {
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(rag_stage_seconds_bucket{stage=\"total\"}[5m])))",
+     "refId": "B"
+    },
+    {
+     "expr": "histogram_quantile(0.99, sum by (le) (rate(rag_stage_seconds_bucket{stage=\"total\"}[5m])))",
+     "refId": "C"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Average time per stage (s)",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "rate(rag_stage_seconds_sum[5m]) / rate(rag_stage_seconds_count[5m])",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Tokens",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "sum by (type) (llm_tokens_total)",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "title": "LLM cost (USD) and errors",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "sum(llm_cost_usd_total)",
+     "refId": "A"
+    },
+    {
+     "expr": "sum(llm_errors_total)",
+     "refId": "B"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "title": "CPU (cores)",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "rate(process_cpu_seconds_total[1m])",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "title": "Memory (bytes)",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 24,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "process_resident_memory_bytes",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "title": "Qdrant collections",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 32,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "{job=\"qdrant\",__name__=~\"collection.*\"}",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "title": "Qdrant avg response (s)",
+   "type": "timeseries",
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 32,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "rest_responses_avg_duration_seconds{job=\"qdrant\"}",
+     "refId": "A"
+    }
+   ]
+  },
+  {
+   "id": 99,
+   "title": "Logs",
+   "type": "logs",
+   "datasource": {
+    "uid": "loki",
+    "type": "loki"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 40,
+    "w": 24,
+    "h": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{service=~\"gateway|retrieval|generation|embedding\"} |= \"event\""
+    }
+   ]
+  }
+ ],
+ "time": {
+  "from": "now-30m",
+  "to": "now"
+ },
+ "refresh": "10s"
+}
