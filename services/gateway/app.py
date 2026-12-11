@@ -35,10 +35,11 @@ def query(q: Query):
     for stage, value in timings.items():
         STAGE.labels(stage).observe(value)
     log("query_done", request_id=request_id, timings=timings, abstained=out["abstained"])
-    return {"request_id": request_id, **out, "timings": timings}
+    return {"request_id": request_id, **out, "timings": timings, "contexts": [h["text"] for h in found["hits"]]}
 
 from prometheus_fastapi_instrumentator import Instrumentator
 Instrumentator().instrument(app).expose(app)
 
 from prometheus_client import Histogram
 STAGE = Histogram("rag_stage_seconds", "Time per RAG stage", ["stage"], buckets=(0.05, 0.1, 0.25, 0.5, 1, 2, 3, 5, 8, 13, 20, 30, 60))
+

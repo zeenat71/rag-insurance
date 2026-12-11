@@ -7,7 +7,8 @@ from qdrant_client import QdrantClient, models
 
 SIZE = int(os.getenv("CHUNK_SIZE", "256"))
 OVERLAP = float(os.getenv("OVERLAP", "0.1"))
-COLLECTION = f"insurance_{SIZE}_{int(OVERLAP * 100)}"
+TITLES = {"motor": "Motor (private car) insurance policy", "home": "Home insurance policy", "personal-accident": "Personal accident insurance policy", "travel-domestic": "Domestic travel insurance policy", "travel-international": "International travel insurance policy"}
+COLLECTION = f"insurance_{SIZE}_{int(OVERLAP * 100)}_title"
 
 client = QdrantClient(url=os.getenv("QDRANT_URL", "http://localhost:6333"), timeout=60)
 model = TextEmbedding(MODEL_NAME, cache_dir=os.getenv("FASTEMBED_CACHE", "D:/hf_cache/fastembed"))
@@ -47,7 +48,7 @@ def ingest(pdf):
         log("duplicate_skipped", file=pdf.name, document_id=doc_id)
         return
 
-    vectors = model.embed([c["text"] for c in chunks], batch_size=4)
+    vectors = model.embed([TITLES.get(pdf.stem, pdf.stem) + ". " + c["text"] for c in chunks], batch_size=4)
     points = [models.PointStruct(
         id=str(uuid.uuid5(uuid.NAMESPACE_URL, f"{doc_id}:{c['chunk_index']}")),
         vector=v.tolist(), payload=c) for c, v in zip(chunks, vectors)]

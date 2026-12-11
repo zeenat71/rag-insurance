@@ -42,6 +42,8 @@ services:
     healthcheck: *health
   retrieval:
     build: ./services/retrieval
+    environment:
+      COLLECTION: ${COLLECTION:-insurance_256_10_title}
     restart: unless-stopped
     healthcheck: *health
   generation:
@@ -66,4 +68,5 @@ volumes:
   qdrant1_data:
   qdrant2_data:
   qdrant3_data:
+
 
