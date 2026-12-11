@@ -1,0 +1,2 @@
+config,questions,faithfulness,answer_relevancy,context_precision,context_recall,answer_correctness,latency,correct_abstention,false_abstention
+title_k10_chunk256,50,0.994,0.843,0.664,0.798,0.786,1.843,9/10,6/40

@@ -1,2 +1,2 @@
 config,questions,faithfulness,answer_relevancy,context_precision,context_recall,answer_correctness,latency,correct_abstention,false_abstention
-title_k5_chunk256,49,0.986,0.601,0.676,0.63,0.558,2.266,10/10,15/39
+title_k5_chunk256,50,0.986,0.586,0.685,0.614,0.544,2.317,10/10,16/40
