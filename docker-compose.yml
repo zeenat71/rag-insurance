@@ -57,6 +57,20 @@ services:
     build: ./services/gateway
     restart: unless-stopped
     healthcheck: *health
+  ingestion:
+    build:
+      context: .
+      dockerfile: services/ingestion/Dockerfile
+    profiles: ["ingest"]
+    environment:
+      QDRANT_URL: http://qdrant1:6333
+      FASTEMBED_CACHE: /models/fastembed
+      HF_HOME: /models/hf
+    volumes:
+      - ./data:/app/data:ro
+      - ingest_models:/models
+    depends_on:
+      qdrant1: {condition: service_healthy}
   nginx:
     image: nginx:1.27-alpine
     restart: unless-stopped
@@ -68,5 +82,4 @@ volumes:
   qdrant1_data:
   qdrant2_data:
   qdrant3_data:
-
-
+  ingest_models:

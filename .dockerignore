@@ -1,0 +1,12 @@
+venv
+.venv
+data
+qdrant_db
+evaluation
+loadtest
+evidence
+monitoring
+.git
+__pycache__
+*.pkl
+.env
