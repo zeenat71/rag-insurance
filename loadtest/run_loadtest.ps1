@@ -15,6 +15,7 @@ foreach ($r in $Replicas) {
   Write-Host "=== $Mode mode, $r replica(s) ==="
   docker compose up -d --wait --scale embedding=$r --scale retrieval=$r --scale generation=$r --scale gateway=$r
   Start-Sleep -Seconds 30
+  1..6 | ForEach-Object { try { Invoke-RestMethod http://localhost:8000/query -Method Post -ContentType 'application/json' -Body '{"question":"What does motor insurance cover?","top_k":10}' -TimeoutSec 120 | Out-Null } catch {} }
   foreach ($u in $Users) {
     $name = "${Mode}_r${r}_u${u}"
     $statsFile = "$PWD\loadtest\results\$name.docker_stats.csv"
@@ -36,3 +37,4 @@ foreach ($r in $Replicas) {
   }
 }
 docker compose up -d --wait --scale embedding=1 --scale retrieval=1 --scale generation=1 --scale gateway=1
+
