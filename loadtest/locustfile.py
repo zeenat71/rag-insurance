@@ -20,5 +20,6 @@ class RagUser(HttpUser):
 
     @task
     def ask(self):
-        self.client.post("/query", json={"question": random.choice(QUESTIONS), "top_k": 5},
+        self.client.post("/query", json={"question": random.choice(QUESTIONS), "top_k": 10},
                          name="/query", timeout=120)
+

@@ -1,0 +1,2 @@
+config,questions,faithfulness,answer_relevancy,context_precision,context_recall,answer_correctness,latency,correct_abstention,false_abstention
+title_k10_chunk1024_overlap20,50,0.972,0.925,0.7,0.931,0.899,1.895,10/10,3/40
